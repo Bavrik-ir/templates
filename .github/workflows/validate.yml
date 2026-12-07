@@ -1,0 +1,44 @@
+name: Validate Templates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node scripts/validate.mjs
+
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        template:
+          - nextjs-app
+          - vite-react-spa
+          - node-express-api
+          - nestjs-api
+          - python-fastapi
+          - django-starter
+          - go-fiber-api
+          - telegram-bot-node
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build and check health
+        env:
+          TEMPLATE: ${{ matrix.template }}
+        run: bash scripts/smoke.sh "$TEMPLATE"
