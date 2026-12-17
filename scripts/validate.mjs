@@ -9,13 +9,15 @@ const templates = {
   "vite-react-spa": ["package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", "index.html", "src/main.tsx", "public/health"],
   "node-express-api": ["package.json", "package-lock.json", "tsconfig.json", "src/index.ts"],
   "nestjs-api": ["package.json", "package-lock.json", "tsconfig.json", "src/main.ts"],
+  "nestjs-sqlite": ["package.json", "package-lock.json", "tsconfig.json", "src/main.ts", "src/database.ts", "src/notes.ts"],
+  "sveltekit-app": ["package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", "src/app.html", "src/routes/+page.svelte", "src/routes/health/+server.ts"],
   "python-fastapi": ["pyproject.toml", "uv.lock", "main.py"],
   "django-starter": ["pyproject.toml", "uv.lock", "settings.py", "wsgi.py", "urls.py", "gunicorn.conf.py", "static/site.css"],
   "go-fiber-api": ["go.mod", "main.go"],
   "telegram-bot-node": ["package.json", "src/index.ts"],
 };
 
-const skip = new Set(["node_modules", "dist", ".next", ".git", ".venv", "__pycache__", "staticfiles"]);
+const skip = new Set(["node_modules", "dist", ".next", ".svelte-kit", "build", "data", ".git", ".venv", "__pycache__", "staticfiles"]);
 const secretPatterns = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AKIA[A-Z0-9]{16})\b/,
@@ -66,6 +68,8 @@ for (const [name, required] of Object.entries(templates)) {
       assert.match(read("app/api/health/route.ts"), /export function GET\b/);
     } else if (name === "vite-react-spa") {
       assert.equal(read("public/health").trim(), "ok");
+    } else if (name === "sveltekit-app") {
+      assert.match(read("src/routes/health/+server.ts"), /export const GET\b/);
     } else {
       assert(sources.some((source) => /["'](?:GET )?\/?health["']/.test(source)), "missing health handler");
     }

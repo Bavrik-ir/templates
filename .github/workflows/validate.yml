@@ -29,6 +29,8 @@ jobs:
           - vite-react-spa
           - node-express-api
           - nestjs-api
+          - nestjs-sqlite
+          - sveltekit-app
           - python-fastapi
           - django-starter
           - go-fiber-api

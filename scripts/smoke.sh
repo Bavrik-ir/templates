@@ -51,4 +51,10 @@ elif [[ "$template" == telegram-bot-node ]]; then
     -H "X-Telegram-Bot-Api-Secret-Token: $TELEGRAM_WEBHOOK_SECRET" \
     --data '{"message":{"chat":{"id":1},"text":"/start"}}' "$url/webhook" |
     node -e 'const r = JSON.parse(require("node:fs").readFileSync(0, "utf8")); require("node:assert/strict").equal(r.method, "sendMessage")'
+elif [[ "$template" == nestjs-sqlite ]]; then
+  curl --fail --silent --show-error --json '{"body":"survives a restart"}' "$url/notes"
+  docker restart "$container" >/dev/null
+  mapping=$(docker port "$container" 18080/tcp)
+  curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 "http://127.0.0.1:${mapping##*:}/notes" |
+    grep -q "survives a restart"
 fi
