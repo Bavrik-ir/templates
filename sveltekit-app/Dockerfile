@@ -4,7 +4,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
-RUN npm prune --omit=dev
+RUN npm prune --omit=dev && mkdir -p node_modules
 
 FROM node:24-bookworm-slim
 ENV NODE_ENV=production PORT=8080
